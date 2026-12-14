@@ -1,147 +1,115 @@
-# Jution Candra Kirana - Personal Website & Portfolio
+# jutionck.com
 
-A modern, responsive personal website and blog built with Next.js 16 and Tailwind CSS v4. This project serves as a professional portfolio and content platform for Jution Candra Kirana, a Full-stack Developer and Tech Educator.
+[Jution Candra Kirana](https://jutionck.com/about)’s portfolio and technical blog. The site brings together software projects, teaching experience, and articles in English and Indonesian about engineering and building products.
 
-## 🚀 Tech Stack
+[Website](https://jutionck.com) · [Blog](https://jutionck.com/blog) · [RSS](https://jutionck.com/rss.xml) · [Sitemap](https://jutionck.com/sitemap.xml) · [llms.txt](https://jutionck.com/llms.txt)
 
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
-- **CMS:** [Sanity](https://www.sanity.io/) (embedded Studio at `/studio`)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-- **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Fonts:** DM Sans, Lora, Caveat and Geist Mono for code
-- **Package Manager:** pnpm
+## Features
 
-## ✨ Features
+- **Portfolio** — selected projects, teaching highlights, contact links, and recent writing.
+- **Blog** — server-rendered articles with Markdown, syntax highlighting, comparison tables, a table of contents, reading progress, and related posts.
+- **Discovery** — search, category filters, pagination, RSS, and a machine-readable guide to the site.
+- **Reading experience** — responsive layouts, system-aware light and dark themes, keyboard navigation, and reduced-motion support.
+- **Publishing** — embedded Sanity Studio with signed webhooks that refresh cached content without a new deployment.
 
-- **Modern Landing Page:** Selected projects and teaching, with profile links and recent writing from Sanity.
-- **Blog System:** Markdown-based blog with listing and detail pages, per-post SEO metadata, and a dynamic sitemap.
-- **Theme System:** System-aware light and dark mode support with reduced-motion support.
-- **Responsive Design:** Fully optimized for mobile, tablet, and desktop.
-- **Performance:** Optimized with Next.js Speed Insights and Analytics.
+## Tech stack
 
-## 🛠️ Getting Started
+| Area | Tools |
+| --- | --- |
+| Web application | Next.js 16 App Router, React 19, TypeScript |
+| Interface | Tailwind CSS 4, CSS Modules, Lucide React, next-themes |
+| Content | Sanity Studio, GROQ, next-sanity, Sanity Image CDN |
+| Article rendering | react-markdown, remark-gfm, rehype-sanitize, rehype-highlight |
+| Hosting and monitoring | Vercel, Web Analytics, Speed Insights |
+| Development | pnpm, ESLint, Node.js test runner, tsx |
 
-### Prerequisites
+## Local development
 
-- Node.js (v22.12 or higher)
-- pnpm (recommended) or npm/yarn
+Use Node.js 22.12 or newer, pnpm, and a Sanity project with a **public dataset**. The website reads published content without a token. For a fork, use a separate Sanity project and dataset that you control.
 
-### Installation
+```sh
+git clone https://github.com/jutionck/jutionck.com.git
+cd jutionck.com
+pnpm install --frozen-lockfile
+```
 
-1. Clone the repository.
+Create an untracked `.env.local` in the repository root. Replace the example identifiers with your own values.
 
-   ```bash
-   git clone https://github.com/jutionck/jutionck.com.git
-   cd jutionck.com
-   ```
+```dotenv
+NEXT_PUBLIC_SANITY_PROJECT_ID=your_project_id
+NEXT_PUBLIC_SANITY_DATASET=production
+NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
+```
 
-2. Install dependencies:
-   ```bash
-   pnpm install
-   ```
-
-3. Set up environment variables — copy the Sanity project ID/dataset and tokens into `.env.local` (see [Content Management](#-content-management-sanity) below).
-
-### Development
-
-Run the development server:
-
-```bash
+```sh
 pnpm dev
 ```
 
-Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
+Open [localhost:3001](http://localhost:3001) for the site or [localhost:3001/studio](http://localhost:3001/studio) to sign in and edit content. In [Sanity Manage](https://www.sanity.io/manage), allow the exact Studio origin `http://localhost:3001` with credentials. Add only trusted deployment origins, such as `https://jutionck.com`, to the production project.
 
-### Build
+### Checks and production build
 
-To build the application for production:
+| Command | Purpose |
+| --- | --- |
+| `pnpm test` | Run regression tests with mocked content |
+| `pnpm lint` | Check the code with ESLint |
+| `pnpm exec tsc --noEmit` | Check TypeScript types |
+| `pnpm build` | Build the production site using published Sanity data |
+| `pnpm start` | Serve the production build locally on port 3000 by default |
 
-```bash
-pnpm build
-```
+The build needs network access to Sanity and Google Fonts. The connected Vercel project deploys pushes to `main`. For a separate deployment, configure the environment variables in Vercel and update the public origin in [lib/site.mjs](lib/site.mjs).
 
-To start the production server:
+## Content and Sanity
 
-```bash
-pnpm start
-```
+| Content | Source of truth |
+| --- | --- |
+| Author, biography, avatar, and social links | **Profile** in Studio |
+| Site name, social preview override, and verification metadata | **Site Settings** in Studio |
+| Blog archive introduction | **Homepage Copy** in Studio |
+| Articles, slugs, categories, images, and SEO overrides | **Blog Post** in Studio |
+| Featured products and their structured data | [lib/products.ts](lib/products.ts) and [public/products](public/products) |
+| Homepage introduction and teaching section | [Homepage component](app/%28public%29/page.tsx) |
 
-## 📂 Project Structure
+The Studio configuration lives in [sanity.config.ts](sanity.config.ts). The [schemas](sanity/schemaTypes) define the editor fields. Public pages and feeds use [shared readers](sanity/lib/content.ts) and [GROQ queries](sanity/lib/queries.ts).
 
-```
-├── app/
-│   ├── (public)/       # Public pages, shared navigation, footer and site metadata
-│   │   ├── (pages)/    # About, contact and legal pages
-│   │   ├── blog/       # Archive and articles, sharing the homepage editorial layout
-│   │   └── page.tsx    # Homepage sections
-│   ├── api/revalidate/ # Signed Sanity webhook
-│   ├── studio/         # Embedded Sanity Studio with separate metadata
-│   ├── globals.css     # Tailwind imports, global rules and component utilities
-│   └── layout.tsx      # Document, fonts, theme provider and analytics
-├── components/         # Shared controls, structured data and article components
-├── lib/
-│   ├── site.mjs        # Public origin and article URLs
-│   └── metadata.ts     # Site, page and article metadata helpers
-├── sanity/
-│   ├── lib/            # Content readers, result types, GROQ queries and client
-│   └── schemaTypes/    # Sanity documents
-├── scripts/            # One-off migration tooling
-├── styles/tokens.css   # Editorial colors and code typography
-├── tests/              # Regression tests run with pnpm test
-└── public/             # Static assets and favicons
-```
+### Publishing and cache refresh
 
-The `(public)` route group does not change public URLs. Page components read through `sanity/lib/content.ts`. Shared reads use React's request-scoped cache. Next.js keeps tagged results for an hour, and the webhook can mark them stale earlier. Match new cache tags to the document type sent by Sanity.
+Next.js caches tagged Sanity reads for one hour. To refresh content sooner, configure a Sanity webhook for the production dataset.
 
-## ✏️ Content Management (Sanity)
+| Setting | Value |
+| --- | --- |
+| Method and endpoint | `POST https://jutionck.com/api/revalidate` |
+| Triggers | Create, update, and delete on published documents |
+| Projection | `{"_type": _type, "slug": slug.current}` |
+| Secret | Match the server-only `SANITY_REVALIDATE_SECRET` in Vercel |
 
-The homepage uses Sanity for the profile, contact links and latest writing. Its introduction and selected products live in `app/(public)/page.tsx`, with local assets under `public/products`. Sanity retains the previous homepage copy, portfolio entries and social images. The public origin is `https://jutionck.com`, defined in `lib/site.mjs`.
+The [webhook handler](app/api/revalidate/route.ts) verifies the signature before marking matching cache tags stale. The next visit can receive the previous version while the cache refreshes in the background. RSS and `llms.txt` share the post and profile tags.
 
-### Setup
+### Environment and data safety
 
-1. Create a free project at [sanity.io/manage](https://www.sanity.io/manage) (no CLI login needed).
-2. Copy `.env.local` values from your project:
-   ```
-   NEXT_PUBLIC_SANITY_PROJECT_ID=
-   NEXT_PUBLIC_SANITY_DATASET=production
-   NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
-   SANITY_STUDIO_PROJECT_ID=       # same as NEXT_PUBLIC_SANITY_PROJECT_ID
-   SANITY_STUDIO_DATASET=production
-   SANITY_API_WRITE_TOKEN=          # Editor-role token, manage.sanity.io > API > Tokens — used only by the seed script, never exposed client-side
-   SANITY_REVALIDATE_SECRET=        # any random string — used to verify the webhook below
-   ```
-3. Seed only a new, empty dataset. The script replaces documents with matching IDs and can overwrite published edits.
-   ```bash
-   pnpm migrate:sanity            # writes to Sanity
-   pnpm migrate:sanity --dry-run  # preview only, no writes
-   ```
-4. Edit content at `/studio` (e.g. `http://localhost:3001/studio` in dev).
+- Treat all `NEXT_PUBLIC_*` variables and published fields in a public dataset as public. Keep credentials out of Sanity documents, Git, and client-side code.
+- Only the webhook needs `SANITY_REVALIDATE_SECRET`. The website and embedded Studio do not need a write token.
+- The optional Sanity CLI configuration reads `SANITY_STUDIO_PROJECT_ID` and `SANITY_STUDIO_DATASET`. Set them to match your own project when using the CLI.
+- The [legacy seed script](scripts/migrate-to-sanity.ts) contains sample content and can **replace documents with matching IDs**. It is not part of installation. Use `pnpm migrate:sanity --dry-run` to preview its actions. Only use a dedicated `SANITY_API_WRITE_TOKEN` for an intentional import into a new, empty dataset.
+- Report a suspected credential leak [privately](https://jutionck.com/contact). Do not paste credentials into a public issue.
 
-### Editing content
+## SEO and generative engine optimization (GEO)
 
-Studio has three singleton documents (**Site Settings**, **Profile**, **Homepage Copy**) plus collections for **Blog Post**, **Stat**, **Skill Category**, **Portfolio Project**, **Experience**, **Education**, and **Certification**. The public site refreshes this content through the tagged cache described above.
+Each public page has a canonical URL and social metadata. Article cards use PNG previews from Sanity. Pages without a configured image can use the [default social card](https://jutionck.com/social.png). Search results and empty category archives use `noindex`. Populated archives retain their own canonical URLs.
 
-### On-demand revalidation (webhook)
+The [JSON-LD components](components/structured-data.tsx) connect the author, website, projects, and articles through stable identifiers. The About page identifies the author with `ProfilePage`. Article pages use `BlogPosting` and `BreadcrumbList`. Blog archives describe the posts visible on each page with `CollectionPage` and `ItemList`.
 
-The webhook marks matching data stale. The next visit may receive the previous result while Next.js refreshes it in the background.
+The interface uses English. [Article language metadata](lib/article-language.ts) currently maps the Indonesian post by slug and defaults to English. Update this mapping when adding Indonesian articles or changing their slugs.
 
-1. In manage.sanity.io → API → Webhooks, add a webhook:
-   - URL: `https://jutionck.com/api/revalidate`
-   - Trigger on: Create, Update, Delete — all document types
-   - HTTP method: `POST`
-   - Projection: `{"_type": _type, "slug": slug.current}`
-   - Secret: same value as `SANITY_REVALIDATE_SECRET`
-2. Also add `https://jutionck.com`, `http://localhost:3001`, and `https://*.vercel.app` to CORS Origins in the same project (needed for the Studio to talk to the API from those hosts).
+| Endpoint | What it provides |
+| --- | --- |
+| [robots.txt](https://jutionck.com/robots.txt) | Public crawl rules and the sitemap location |
+| [sitemap.xml](https://jutionck.com/sitemap.xml) | Main pages and published article URLs with modification dates for articles |
+| [rss.xml](https://jutionck.com/rss.xml) | RSS 2.0 feed with article titles, summaries, links, and publication dates |
+| [llms.txt](https://jutionck.com/llms.txt) | Experimental Markdown directory of the profile, writing, and projects |
 
-## 👤 Author
+Selected crawlers receive metadata in the HTML head. These signals help readers and crawlers discover content. Search engines and AI services decide what to index or cite.
 
-**Jution Candra Kirana**
+## Author
 
-- Website: [jutionck.com](https://jutionck.com)
-- GitHub: [@jutionck](https://github.com/jutionck)
-- LinkedIn: [Jution Candra Kirana](https://linkedin.com/in/jutionck)
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
+**Jution Candra Kirana** · [GitHub](https://github.com/jutionck) · [LinkedIn](https://linkedin.com/in/jutionck) · [Contact](https://jutionck.com/contact)
