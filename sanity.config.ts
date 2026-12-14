@@ -4,6 +4,7 @@ import { structureTool } from 'sanity/structure';
 import type { StructureBuilder } from 'sanity/structure';
 
 import { apiVersion, dataset, projectId } from './sanity/env';
+import { siteHost } from './lib/site.mjs';
 import { schema, SINGLETON_TYPES } from './sanity/schemaTypes';
 
 const structure = (S: StructureBuilder) =>
@@ -33,6 +34,7 @@ const structure = (S: StructureBuilder) =>
     ]);
 
 export default defineConfig({
+  title: siteHost,
   basePath: '/studio',
   projectId,
   dataset,
