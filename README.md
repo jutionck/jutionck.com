@@ -72,6 +72,8 @@ The build needs network access to Sanity and Google Fonts. The connected Vercel 
 
 The Studio configuration lives in [sanity.config.ts](sanity.config.ts). The [schemas](sanity/schemaTypes) define the editor fields. Public pages and feeds use [shared readers](sanity/lib/content.ts) and [GROQ queries](sanity/lib/queries.ts).
 
+For a new dataset, sign in to Studio and publish **Site Settings**, **Profile**, and **Homepage Copy**. Add articles under **Blog Post**. If you connect an existing dataset, the site reads its published content directly.
+
 ### Publishing and cache refresh
 
 Next.js caches tagged Sanity reads for one hour. To refresh content sooner, configure a Sanity webhook for the production dataset.
@@ -90,7 +92,6 @@ The [webhook handler](app/api/revalidate/route.ts) verifies the signature before
 - Treat all `NEXT_PUBLIC_*` variables and published fields in a public dataset as public. Keep credentials out of Sanity documents, Git, and client-side code.
 - Only the webhook needs `SANITY_REVALIDATE_SECRET`. The website and embedded Studio do not need a write token.
 - The optional Sanity CLI configuration reads `SANITY_STUDIO_PROJECT_ID` and `SANITY_STUDIO_DATASET`. Set them to match your own project when using the CLI.
-- The [legacy seed script](scripts/migrate-to-sanity.ts) contains sample content and can **replace documents with matching IDs**. It is not part of installation. Use `pnpm migrate:sanity --dry-run` to preview its actions. Only use a dedicated `SANITY_API_WRITE_TOKEN` for an intentional import into a new, empty dataset.
 - Report a suspected credential leak [privately](https://jutionck.com/contact). Do not paste credentials into a public issue.
 
 ## SEO and generative engine optimization (GEO)
