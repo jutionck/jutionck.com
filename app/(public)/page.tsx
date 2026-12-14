@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
+import { products } from '@/lib/products';
+import { WorkStructuredData } from '@/components/structured-data';
 import LatestPosts from '@/components/latest-posts';
 import { staticPageMetadata } from '@/lib/metadata';
 import { getProfile } from '@/sanity/lib/content';
@@ -12,33 +14,6 @@ export const generateMetadata = staticPageMetadata(
   'Jution Candra Kirana — Builder & Educator',
   'I build software, run businesses, and teach people how to code. Explore my projects, teaching, and writing on software engineering.'
 );
-
-const products = [
-  {
-    name: 'Sobat Psikotes',
-    icon: 'sobat.svg',
-    url: 'https://sobatpsikotes.com',
-    description: 'Online psychological assessments for hiring teams.',
-  },
-  {
-    name: 'Kasloka',
-    icon: 'kasloka.png',
-    url: 'https://kasloka.com',
-    description: 'Track spending and split bills with friends.',
-  },
-  {
-    name: 'Kuriku',
-    icon: 'kuriku.svg',
-    url: 'https://kuriku.my.id',
-    description: 'A simple learning management system.',
-  },
-  {
-    name: 'R2Rack',
-    icon: 'r2rack.svg',
-    url: 'https://r2rack.jutionck.com',
-    description: 'Manage Cloudflare R2 storage from your desktop.',
-  },
-];
 
 const socials = [
   { name: 'GitHub', Icon: Github },
@@ -145,6 +120,7 @@ export default async function Home() {
         </section>
 
         <LatestPosts />
+        <WorkStructuredData />
       </div>
     </Editorial>
   );

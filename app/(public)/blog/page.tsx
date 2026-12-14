@@ -1,3 +1,4 @@
+import { ArchiveStructuredData } from '@/components/structured-data';
 import { articleLanguage } from '@/lib/article-language';
 import { redirect } from 'next/navigation';
 import type { ResolvingMetadata } from 'next';
@@ -109,6 +110,17 @@ export default async function BlogPage({ searchParams }: BlogProps) {
 
   return (
     <>
+      {!activeSearch && paginatedPosts.length > 0 && (
+        <ArchiveStructuredData
+          path={pageHref(currentPage)}
+          name={
+            activeCategory
+              ? categoryLabel(activeCategory)
+              : homepage?.blogIndexTitle || 'Writing'
+          }
+          posts={paginatedPosts}
+        />
+      )}
       <header className='archive-intro'>
         <span>{homepage?.blogIndexBadgeText || 'Technical Articles'}</span>
         <h1>{homepage?.blogIndexTitle || 'Writing'}</h1>

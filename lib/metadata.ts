@@ -3,7 +3,16 @@ import type { Metadata, ResolvingMetadata } from 'next';
 import type { Image } from 'sanity';
 import { urlFor } from '@/sanity/lib/image';
 import type { Post, Profile, SiteSettings } from '@/sanity/lib/types';
-import { articleUrl, siteHost, siteUrl } from './site.mjs';
+import { articleUrl, feedUrl, profileUrl, siteHost, siteUrl } from './site.mjs';
+
+function alternates(canonical: string) {
+  return {
+    canonical,
+    types: {
+      'application/rss+xml': [{ url: feedUrl, title: `${siteHost} — RSS` }],
+    },
+  };
+}
 
 function socialImages(image: Image | null | undefined, title: string) {
   const width = 1200;
@@ -35,7 +44,7 @@ export function siteMetadata(
     title,
     description,
     keywords: siteSettings?.keywords,
-    authors: [{ name: author, url: siteUrl }],
+    authors: [{ name: author, url: profileUrl }],
     creator: author,
     publisher: author,
     openGraph: {
@@ -93,7 +102,7 @@ export async function pageMetadata(
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: alternates(url),
     openGraph: {
       type: 'website',
       url,
@@ -132,9 +141,10 @@ export function articleMetadata(post: Post, siteName = siteHost): Metadata {
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: alternates(url),
     openGraph: {
       type: 'article',
+      authors: [profileUrl],
       siteName,
       locale: articleLanguage(post.slug) === 'id' ? 'id_ID' : 'en_US',
       url,

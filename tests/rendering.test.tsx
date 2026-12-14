@@ -23,7 +23,7 @@ test('minimal profile renders safe JSON-LD without optional details', async (t) 
   assert.equal(scripts.length, 2);
   const [person, website] = scripts.map((match) => JSON.parse(match[1]));
   assert.equal(person.name, profile.fullName);
-  assert.equal(person.url, 'https://jutionck.com');
+  assert.equal(person.url, 'https://jutionck.com/about');
   assert.equal(person.alumniOf, undefined);
   assert.equal(website.name, 'jutionck.com');
   assert.equal(

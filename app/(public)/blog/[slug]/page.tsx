@@ -21,7 +21,10 @@ import {
 } from '@/sanity/lib/content';
 import { postImageUrl, urlFor } from '@/sanity/lib/image';
 import { PostMeta, Tags } from '@/components/blog/post-meta';
-import { ArticleStructuredData } from '@/components/structured-data';
+import {
+  ArticleBreadcrumbs,
+  ArticleStructuredData,
+} from '@/components/structured-data';
 import CodeBlock from '@/components/blog/code-block';
 import ReadingProgress from '@/components/blog/reading-progress';
 import RelatedPosts from '@/components/blog/related-posts';
@@ -99,6 +102,7 @@ export default async function BlogPostPage({
   return (
     <>
       <ArticleStructuredData post={post} profile={profile} />
+      <ArticleBreadcrumbs post={post} />
       <ReadingProgress targetId='article-content' />
 
       <Link className='all-writing' href='/blog'>
