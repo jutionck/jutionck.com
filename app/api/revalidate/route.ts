@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Missing _type in payload' }, { status: 400 });
   }
 
-  // 'max' purges the tag immediately regardless of its configured cache life
+  // 'max' marks matching reads stale for background refresh on the next visit.
   revalidateTag(_type, 'max');
   if (_type === 'post' && slug) {
     revalidateTag(`post:${slug}`, 'max');

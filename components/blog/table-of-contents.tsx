@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { List } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 export type Heading = {
   id: string;
@@ -9,11 +9,8 @@ export type Heading = {
   level: 2 | 3;
 };
 
-export default function TableOfContents({
-  headings,
-}: {
-  headings: Heading[];
-}) {
+export default function TableOfContents({ headings }: { headings: Heading[] }) {
+  const [expanded, setExpanded] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -39,25 +36,25 @@ export default function TableOfContents({
   if (headings.length === 0) return null;
 
   return (
-    <nav aria-label='Table of contents' className='space-y-3'>
-      <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-        <List className='w-3.5 h-3.5' />
-        On this page
-      </div>
-      <ul className='space-y-1 border-l border-border'>
-        {headings.map((heading) => (
-          <li key={heading.id}>
+    <nav aria-label='Table of contents'>
+      <strong>On this page</strong>
+      <button
+        type='button'
+        aria-expanded={expanded}
+        aria-controls='article-outline'
+        onClick={() => setExpanded(!expanded)}
+      >
+        On this page <ChevronDown size={17} />
+      </button>
+      <ul id='article-outline'>
+        {headings.map(({ id, text, level }) => (
+          <li key={id}>
             <a
-              href={`#${heading.id}`}
-              className={`block border-l-2 -ml-px py-1 text-sm transition-colors ${
-                heading.level === 3 ? 'pl-8' : 'pl-4'
-              } ${
-                activeId === heading.id
-                  ? 'border-primary text-primary font-medium'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/50'
-              }`}
+              href={`#${id}`}
+              data-level={level}
+              aria-current={activeId === id ? 'location' : undefined}
             >
-              {heading.text}
+              {text}
             </a>
           </li>
         ))}

@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-export default function ReadingProgress({
-  targetId,
-}: {
-  targetId: string;
-}) {
+export default function ReadingProgress({ targetId }: { targetId: string }) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -37,7 +33,7 @@ export default function ReadingProgress({
   return (
     <div className='fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent'>
       <div
-        className='h-full bg-linear-to-r from-primary via-accent to-secondary transition-[width] duration-150 ease-out'
+        className='h-full bg-(--blue) transition-[width] duration-150 ease-out'
         style={{ width: `${progress}%` }}
       />
     </div>

@@ -9,14 +9,14 @@ A modern, responsive personal website and blog built with Next.js 16 and Tailwin
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
 - **Icons:** [Lucide React](https://lucide.dev/)
-- **Fonts:** Geist & Geist Mono
+- **Fonts:** DM Sans, Lora, Caveat and Geist Mono for code
 - **Package Manager:** pnpm
 
 ## ✨ Features
 
-- **Modern Landing Page:** Includes Hero, Stats, Skills, Portfolio, Experience, and Contact sections — all content editable via Sanity Studio.
+- **Modern Landing Page:** Selected projects and teaching, with profile links and recent writing from Sanity.
 - **Blog System:** Markdown-based blog with listing and detail pages, per-post SEO metadata, and a dynamic sitemap.
-- **Theme System:** Soft Light mode (default) and Dark mode support using `oklch` color spaces.
+- **Theme System:** System-aware light and dark mode support with reduced-motion support.
 - **Responsive Design:** Fully optimized for mobile, tablet, and desktop.
 - **Performance:** Optimized with Next.js Speed Insights and Analytics.
 
@@ -24,7 +24,7 @@ A modern, responsive personal website and blog built with Next.js 16 and Tailwin
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js (v22.12 or higher)
 - pnpm (recommended) or npm/yarn
 
 ### Installation
@@ -51,7 +51,7 @@ Run the development server:
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
 
 ### Build
 
@@ -70,28 +70,33 @@ pnpm start
 ## 📂 Project Structure
 
 ```
-├── app/                # Next.js App Router pages and layouts
-│   ├── api/revalidate/ # Sanity webhook handler (on-demand ISR)
-│   ├── blog/           # Blog listing and detail pages
-│   ├── studio/         # Embedded Sanity Studio (/studio)
-│   ├── globals.css     # Global styles and Tailwind theme configuration
-│   ├── layout.tsx      # Root layout (fetches siteSettings/profile for metadata)
-│   └── page.tsx        # Main landing page
-├── components/         # Reusable UI components
-│   ├── ui/             # Base UI components (buttons, cards, etc.)
-│   └── ...             # Feature-specific components (Hero, Footer, etc.) — fetch their own content from Sanity
-├── sanity/              # Sanity schema types, GROQ queries, client helpers
-├── scripts/
-│   └── migrate-to-sanity.ts  # One-off seed script (idempotent, supports --dry-run)
+├── app/
+│   ├── (public)/       # Public pages, shared navigation, footer and site metadata
+│   │   ├── (pages)/    # About, contact and legal pages
+│   │   ├── blog/       # Archive and articles, sharing the homepage editorial layout
+│   │   └── page.tsx    # Homepage sections
+│   ├── api/revalidate/ # Signed Sanity webhook
+│   ├── studio/         # Embedded Sanity Studio with separate metadata
+│   ├── globals.css     # Tailwind imports, global rules and component utilities
+│   └── layout.tsx      # Document, fonts, theme provider and analytics
+├── components/         # Shared controls, structured data and article components
 ├── lib/
-│   └── utils.ts         # Helper functions
-├── public/              # Static assets (favicons, app icons — not CMS-managed)
-└── styles/               # Additional style files
+│   ├── site.mjs        # Public origin and article URLs
+│   └── metadata.ts     # Site, page and article metadata helpers
+├── sanity/
+│   ├── lib/            # Content readers, result types, GROQ queries and client
+│   └── schemaTypes/    # Sanity documents
+├── scripts/            # One-off migration tooling
+├── styles/tokens.css   # Editorial colors and code typography
+├── tests/              # Regression tests run with pnpm test
+└── public/             # Static assets and favicons
 ```
+
+The `(public)` route group does not change public URLs. Page components read through `sanity/lib/content.ts`. Shared reads use React's request-scoped cache. Next.js keeps tagged results for an hour, and the webhook can mark them stale earlier. Match new cache tags to the document type sent by Sanity.
 
 ## ✏️ Content Management (Sanity)
 
-All site content — blog posts, hero copy, stats, skills, portfolio, experience, education, certifications, profile/bio, and SEO metadata — lives in Sanity, not in the codebase. Editing content does **not** require a code change or redeploy.
+The homepage uses Sanity for the profile, contact links and latest writing. Its introduction and selected products live in `app/(public)/page.tsx`, with local assets under `public/products`. Sanity retains the previous homepage copy, portfolio entries and social images. The public origin in `lib/site.mjs` takes precedence over the historical Sanity site URL. The previous domain must reach this deployment or have an equivalent permanent redirect at its own host. Preserve paths and query strings when configuring it.
 
 ### Setup
 
@@ -106,7 +111,7 @@ All site content — blog posts, hero copy, stats, skills, portfolio, experience
    SANITY_API_WRITE_TOKEN=          # Editor-role token, manage.sanity.io > API > Tokens — used only by the seed script, never exposed client-side
    SANITY_REVALIDATE_SECRET=        # any random string — used to verify the webhook below
    ```
-3. Seed initial content (safe to re-run; writes deterministic IDs):
+3. Seed only a new, empty dataset. The script replaces documents with matching IDs and can overwrite published edits.
    ```bash
    pnpm migrate:sanity            # writes to Sanity
    pnpm migrate:sanity --dry-run  # preview only, no writes
@@ -115,11 +120,11 @@ All site content — blog posts, hero copy, stats, skills, portfolio, experience
 
 ### Editing content
 
-Studio has three singleton documents (**Site Settings**, **Profile**, **Homepage Copy**) plus collections for **Blog Post**, **Stat**, **Skill Category**, **Portfolio Project**, **Experience**, **Education**, and **Certification**. Changes appear on the live site within an hour automatically (ISR fallback), or instantly once the webhook below is configured.
+Studio has three singleton documents (**Site Settings**, **Profile**, **Homepage Copy**) plus collections for **Blog Post**, **Stat**, **Skill Category**, **Portfolio Project**, **Experience**, **Education**, and **Certification**. The public site refreshes this content through the tagged cache described above.
 
 ### On-demand revalidation (webhook)
 
-Without this, content updates still go live within ~1 hour via ISR. To make edits appear instantly:
+The webhook marks matching data stale. The next visit may receive the previous result while Next.js refreshes it in the background.
 
 1. In manage.sanity.io → API → Webhooks, add a webhook:
    - URL: `https://<your-domain>/api/revalidate`
@@ -133,7 +138,7 @@ Without this, content updates still go live within ~1 hour via ISR. To make edit
 
 **Jution Candra Kirana**
 
-- Website: [jutioncandrakirana.site](https://jutioncandrakirana.site)
+- Website: [jutionck.com](https://jutionck.com)
 - GitHub: [@jutionck](https://github.com/jutionck)
 - LinkedIn: [Jution Candra Kirana](https://linkedin.com/in/jutionck)
 

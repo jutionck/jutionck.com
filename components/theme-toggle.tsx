@@ -2,19 +2,23 @@
 
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+const subscribe = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
 
 export function ThemeToggle() {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    clientSnapshot,
+    serverSnapshot
+  );
 
   if (!mounted) {
     return (
-      <button className='p-2 rounded-lg glass' aria-label='Toggle theme'>
+      <button disabled aria-label='Toggle theme'>
         <div className='w-5 h-5' />
       </button>
     );
@@ -28,14 +32,10 @@ export function ThemeToggle() {
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         setTheme(newTheme);
       }}
-      className='p-2 rounded-lg glass hover:border-accent/50 hover:shadow-lg hover:shadow-accent/10 transition-all duration-300 group'
+      type='button'
       aria-label={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}
     >
-      {currentTheme === 'dark' ? (
-        <Sun className='w-5 h-5 text-accent group-hover:rotate-180 transition-transform duration-500' />
-      ) : (
-        <Moon className='w-5 h-5 text-accent group-hover:-rotate-12 transition-transform duration-300' />
-      )}
+      {currentTheme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
     </button>
   );
 }

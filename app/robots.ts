@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/site.mjs';
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
@@ -6,9 +7,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/private/', '/studio/'],
+        disallow: ['/api/', '/private/', '/studio'],
       },
     ],
-    sitemap: 'https://jutioncandrakirana.site/sitemap.xml',
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

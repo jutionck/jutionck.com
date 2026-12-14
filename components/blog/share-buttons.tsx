@@ -46,7 +46,7 @@ export default function ShareButtons({
   )}`;
 
   const buttonClass =
-    'flex items-center justify-center w-9 h-9 rounded-full bg-muted/50 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors';
+    'flex items-center justify-center w-9 h-9 text-(--muted) hover:text-(--blue) transition-colors';
 
   return (
     <div className='flex items-center gap-2'>
@@ -71,7 +71,7 @@ export default function ShareButtons({
       <button
         type='button'
         onClick={handleCopyLink}
-        aria-label='Copy link'
+        aria-label={copied ? 'Link copied' : 'Copy link'}
         className={buttonClass}
       >
         {copied ? (

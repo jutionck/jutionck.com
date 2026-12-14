@@ -1,0 +1,22 @@
+:root {
+  --paper: #faf9f5;
+  --ink: #20221e;
+  --body: #42433f;
+  --muted: #63645f;
+  --rule: #e2e1da;
+  --blue: #2158ca;
+}
+
+.dark {
+  --paper: #191a18;
+  --ink: #f7f5ee;
+  --body: #dbdad3;
+  --muted: #aeafa8;
+  --rule: #363732;
+  --blue: #8db2ff;
+}
+
+@theme inline {
+  --color-code-background: #0d1117;
+  --font-mono: var(--article-mono, ui-monospace), monospace;
+}

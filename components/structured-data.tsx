@@ -1,51 +1,18 @@
-import { client } from '@/sanity/lib/client';
-import {
-  profileQuery,
-  siteSettingsQuery,
-  skillNamesQuery,
-} from '@/sanity/lib/queries';
+import type { Post, Profile } from '@/sanity/lib/types';
+import { urlFor } from '@/sanity/lib/image';
+import { articleUrl, siteUrl } from '@/lib/site.mjs';
+import { getProfile, getSkillNames } from '@/sanity/lib/content';
 
-type Profile = {
-  fullName: string;
-  alternateNames: string[];
-  jobTitle: string;
-  description: string;
-  email: string;
-  socialLinks: { platform: string; url: string }[];
-  employers: { name: string; country: string }[];
-  alumniOf: { name: string; city: string; country: string };
-  nationality: string;
-  knownLanguages: string[];
-};
-
-type SiteSettings = {
-  title: string;
-  siteUrl: string;
-};
+function serializeJsonLd(data: object) {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
 
 export default async function StructuredData() {
-  const [profile, siteSettings, skills] = await Promise.all([
-    client.fetch<Profile | null>(
-      profileQuery,
-      {},
-      { next: { tags: ['profile'], revalidate: 3600 } }
-    ),
-    client.fetch<SiteSettings | null>(
-      siteSettingsQuery,
-      {},
-      { next: { tags: ['siteSettings'], revalidate: 3600 } }
-    ),
-    client.fetch<string[]>(
-      skillNamesQuery,
-      {},
-      { next: { tags: ['skillCategory'], revalidate: 3600 } }
-    ),
-  ]);
+  const [profile, skills] = await Promise.all([getProfile(), getSkillNames()]);
 
-  if (!profile || !siteSettings) return null;
+  if (!profile) return null;
 
-  const siteUrl = siteSettings.siteUrl;
-  const sameAs = profile.socialLinks
+  const sameAs = (profile.socialLinks ?? [])
     .filter((s) => s.platform === 'github' || s.platform === 'linkedin')
     .map((s) => s.url);
 
@@ -56,10 +23,9 @@ export default async function StructuredData() {
     name: profile.fullName,
     alternateName: profile.alternateNames,
     url: siteUrl,
-    image: `${siteUrl}/favicon.ico`,
     sameAs,
     jobTitle: profile.jobTitle,
-    worksFor: profile.employers.map((employer) => ({
+    worksFor: profile.employers?.map((employer) => ({
       '@type': 'Organization',
       name: employer.name,
       address: {
@@ -67,7 +33,7 @@ export default async function StructuredData() {
         addressCountry: employer.country,
       },
     })),
-    alumniOf: {
+    alumniOf: profile.alumniOf?.name && {
       '@type': 'EducationalOrganization',
       name: profile.alumniOf.name,
       address: {
@@ -76,7 +42,7 @@ export default async function StructuredData() {
         addressCountry: profile.alumniOf.country,
       },
     },
-    nationality: {
+    nationality: profile.nationality && {
       '@type': 'Country',
       name: profile.nationality,
     },
@@ -99,7 +65,7 @@ export default async function StructuredData() {
     inLanguage: 'en-US',
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${siteUrl}/?s={search_term_string}`,
+      target: `${siteUrl}/blog?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   };
@@ -108,12 +74,50 @@ export default async function StructuredData() {
     <>
       <script
         type='application/ld+json'
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }}
       />
       <script
         type='application/ld+json'
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
       />
     </>
+  );
+}
+
+export function ArticleStructuredData({
+  post,
+  profile,
+}: {
+  post: Post;
+  profile: Profile | null;
+}) {
+  const url = articleUrl(post.slug);
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    mainEntityOfPage: url,
+    url,
+    headline: post.title,
+    description: post.seoDescription || post.excerpt,
+    datePublished: post.publishedAt,
+    dateModified: post._updatedAt,
+    keywords: post.tags ?? undefined,
+    image: post.mainImage?.asset
+      ? urlFor(post.mainImage).width(1200).url()
+      : undefined,
+    author: {
+      '@type': 'Person',
+      '@id': `${siteUrl}/#person`,
+      name: profile?.fullName || 'Jution Candra Kirana',
+      url: `${siteUrl}/about`,
+    },
+    isPartOf: { '@id': `${siteUrl}/#website` },
+  };
+  return (
+    <script
+      type='application/ld+json'
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+    />
   );
 }

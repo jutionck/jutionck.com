@@ -1,3 +1,4 @@
+import { siteUrl } from '../lib/site.mjs';
 import { createClient } from '@sanity/client';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
@@ -786,7 +787,7 @@ async function migrateSiteSettings() {
       'Enigma Camp Trainer',
       'Sobat Psikotes CEO',
     ],
-    siteUrl: 'https://jutioncandrakirana.site',
+    siteUrl,
     twitterHandle: '@jutioncandrakirana',
   });
 }

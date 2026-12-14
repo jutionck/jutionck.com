@@ -1,0 +1,164 @@
+.frame {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.column {
+  width: min(780px, 100% - 48px);
+  margin: auto;
+}
+.frame :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+.frame button {
+  cursor: pointer;
+}
+.frame a,
+.frame button {
+  transition: color 0.18s;
+}
+.frame :where(.masthead, .masthead nav, .end, .end div) {
+  display: flex;
+  align-items: center;
+}
+.masthead,
+.end {
+  justify-content: space-between;
+}
+.masthead {
+  padding-top: 38px;
+}
+.signature {
+  transform: rotate(-6deg);
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.signature span {
+  display: inline-block;
+  width: 0.14em;
+  height: 0.14em;
+  border-radius: 50%;
+  background: var(--blue);
+  margin-left: 0.06em;
+  vertical-align: baseline;
+}
+.frame a:hover,
+.frame button:hover {
+  color: var(--blue);
+}
+.masthead nav {
+  gap: 30px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.masthead nav button {
+  padding: 8px;
+  margin: 0 -8px;
+}
+.masthead nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+.frame :is(a, button):focus-visible {
+  border-radius: 4px;
+}
+.frame main:focus {
+  outline: none;
+}
+.end nav a {
+  padding-block: 5px;
+}
+
+.end {
+  border-top: 1px solid var(--rule);
+  margin-top: 84px;
+  padding: 30px 0 48px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.end button {
+  padding: 9px;
+  margin-right: -9px;
+  position: relative;
+}
+.end button svg {
+  width: 16px;
+  height: 19px;
+  stroke-width: 1.7;
+}
+.end button span {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  white-space: nowrap;
+}
+
+.end a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.masthead [aria-current] {
+  color: var(--blue);
+}
+@media (max-width: 740px) {
+  .masthead {
+    padding-top: 24px;
+  }
+  .masthead nav {
+    gap: clamp(12px, 4vw, 22px);
+    font-size: 15px;
+  }
+  .signature {
+    font-size: 35px;
+  }
+  .end {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 60px;
+  }
+}
+@media (max-width: 520px) {
+  .column {
+    width: calc(100% - 40px);
+  }
+}
+@media (max-width: 365px) {
+  .masthead nav {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .signature {
+    font-size: 30px;
+  }
+}
+
+.end {
+  flex-wrap: wrap;
+}
+.end nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  width: 100%;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.end a {
+  overflow-wrap: anywhere;
+}
+.end div {
+  max-width: 100%;
+}
+.frame button[aria-label='Scroll to top'] {
+  color: var(--blue);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 3px 12px #0001;
+}
