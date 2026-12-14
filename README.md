@@ -29,11 +29,11 @@ A modern, responsive personal website and blog built with Next.js 16 and Tailwin
 
 ### Installation
 
-1. Clone the repository:
+1. Replace `REPOSITORY_URL` with the clone URL from GitHub.
 
    ```bash
-   git clone https://github.com/jutionck/jutioncandrakirana.site.git
-   cd jutioncandrakirana.site
+   git clone "REPOSITORY_URL" jutionck.com
+   cd jutionck.com
    ```
 
 2. Install dependencies:
@@ -96,7 +96,7 @@ The `(public)` route group does not change public URLs. Page components read thr
 
 ## ✏️ Content Management (Sanity)
 
-The homepage uses Sanity for the profile, contact links and latest writing. Its introduction and selected products live in `app/(public)/page.tsx`, with local assets under `public/products`. Sanity retains the previous homepage copy, portfolio entries and social images. The public origin in `lib/site.mjs` takes precedence over the historical Sanity site URL. The previous domain must reach this deployment or have an equivalent permanent redirect at its own host. Preserve paths and query strings when configuring it.
+The homepage uses Sanity for the profile, contact links and latest writing. Its introduction and selected products live in `app/(public)/page.tsx`, with local assets under `public/products`. Sanity retains the previous homepage copy, portfolio entries and social images. The public origin is `https://jutionck.com`, defined in `lib/site.mjs`.
 
 ### Setup
 
@@ -127,12 +127,12 @@ Studio has three singleton documents (**Site Settings**, **Profile**, **Homepage
 The webhook marks matching data stale. The next visit may receive the previous result while Next.js refreshes it in the background.
 
 1. In manage.sanity.io → API → Webhooks, add a webhook:
-   - URL: `https://<your-domain>/api/revalidate`
+   - URL: `https://jutionck.com/api/revalidate`
    - Trigger on: Create, Update, Delete — all document types
    - HTTP method: `POST`
    - Projection: `{"_type": _type, "slug": slug.current}`
    - Secret: same value as `SANITY_REVALIDATE_SECRET`
-2. Also add your production domain, `http://localhost:3001`, and `https://*.vercel.app` to CORS Origins in the same project (needed for the Studio to talk to the API from those hosts).
+2. Also add `https://jutionck.com`, `http://localhost:3001`, and `https://*.vercel.app` to CORS Origins in the same project (needed for the Studio to talk to the API from those hosts).
 
 ## 👤 Author
 

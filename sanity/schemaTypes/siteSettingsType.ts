@@ -1,3 +1,4 @@
+import { siteHost, siteUrl } from '../../lib/site.mjs';
 import { defineField, defineType } from 'sanity';
 
 export const siteSettingsType = defineType({
@@ -13,7 +14,8 @@ export const siteSettingsType = defineType({
     defineField({
       name: 'siteName',
       type: 'string',
-      description: "Short name used in footer/OG, e.g. 'JCK.site'",
+      description: 'Site name for social previews',
+      initialValue: siteHost,
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -30,6 +32,7 @@ export const siteSettingsType = defineType({
     defineField({
       name: 'siteUrl',
       type: 'url',
+      initialValue: siteUrl,
       validation: (rule) => rule.required(),
     }),
     defineField({

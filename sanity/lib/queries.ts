@@ -39,6 +39,7 @@ export const latestPostsQuery = groq`
 export const postBySlugQuery = groq`
   *[_type == "post" && defined(slug.current) && slug.current != "" && slug.current == $slug][0] {
     _id,
+    _updatedAt,
     title,
     "slug": slug.current,
     excerpt,
@@ -46,7 +47,6 @@ export const postBySlugQuery = groq`
     tags,
     mainImage,
     readTime,
-    _updatedAt,
     body,
     seoTitle,
     seoDescription
@@ -58,7 +58,7 @@ export const allPostSlugsQuery = groq`
 `;
 
 export const sitemapPostsQuery = groq`
-  *[_type == "post" && defined(slug.current) && slug.current != ""]{ "slug": slug.current, _updatedAt }
+  *[_type == "post" && defined(slug.current) && slug.current != ""]{ _updatedAt, "slug": slug.current }
 `;
 
 export const relatedPostsQuery = groq`
@@ -86,7 +86,9 @@ export const profileQuery = groq`
 `;
 
 export const siteSettingsQuery = groq`
-  *[_type == "siteSettings" && _id == "siteSettings"][0]
+  *[_type == "siteSettings" && _id == "siteSettings"][0] {
+    title, siteName, logoText, keywords, ogImage, twitterHandle, googleSiteVerification
+  }
 `;
 
 export const skillNamesQuery = groq`

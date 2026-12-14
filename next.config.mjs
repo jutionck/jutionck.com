@@ -1,17 +1,5 @@
-import { siteUrl } from './lib/site.mjs'
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  async redirects() {
-    return [
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: '(?:www\\.)?jutioncandrakirana\\.site' }],
-        destination: `${siteUrl}/:path*`,
-        permanent: true,
-      },
-    ]
-  },
   async headers() {
     return [
       {

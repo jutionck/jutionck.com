@@ -1,4 +1,4 @@
-import { siteUrl } from '../lib/site.mjs';
+import { siteHost, siteUrl } from '../lib/site.mjs';
 import { createClient } from '@sanity/client';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
@@ -767,7 +767,7 @@ async function migrateSiteSettings() {
     _id: 'siteSettings',
     _type: 'siteSettings',
     title: 'Jution Candra Kirana - Tech Edu & Fullstack Developer',
-    siteName: 'JCK.site',
+    siteName: siteHost,
     logoText: 'JCK',
     keywords: [
       'Jution Candra Kirana',

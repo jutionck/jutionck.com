@@ -2,7 +2,7 @@ import type { Metadata, ResolvingMetadata } from 'next';
 import type { Image } from 'sanity';
 import { urlFor } from '@/sanity/lib/image';
 import type { Post, Profile, SiteSettings } from '@/sanity/lib/types';
-import { articleUrl, siteUrl } from './site.mjs';
+import { articleUrl, siteHost, siteUrl } from './site.mjs';
 
 function socialImages(image: Image | null | undefined, title: string) {
   if (!image?.asset) return {};
@@ -43,7 +43,7 @@ export function siteMetadata(
       url: siteUrl,
       title,
       description,
-      siteName: siteSettings?.siteName || 'Jution Candra Kirana Portfolio',
+      siteName: siteSettings?.siteName || siteHost,
       images: images.openGraph,
     },
     twitter: {
@@ -65,17 +65,16 @@ export function siteMetadata(
       : undefined,
     icons: {
       icon: [
-        { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
-        { url: '/favicon-16.png', sizes: '16x16', type: 'image/png' },
+        {
+          url: '/favicon.ico?v=2',
+          type: 'image/x-icon',
+          sizes: '16x16 32x32 48x48 64x64 128x128 256x256',
+        },
+        { url: '/favicon-16.png?v=2', sizes: '16x16', type: 'image/png' },
+        { url: '/favicon-32.png?v=2', sizes: '32x32', type: 'image/png' },
       ],
       apple: [
         { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-      ],
-      other: [
-        {
-          rel: 'icon',
-          url: '/favicon.ico',
-        },
       ],
     },
   };
