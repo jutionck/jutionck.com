@@ -1,3 +1,4 @@
+import { articleLanguage } from '@/lib/article-language';
 import type { Metadata, ResolvingMetadata } from 'next';
 import type { Image } from 'sanity';
 import { urlFor } from '@/sanity/lib/image';
@@ -5,10 +6,11 @@ import type { Post, Profile, SiteSettings } from '@/sanity/lib/types';
 import { articleUrl, siteHost, siteUrl } from './site.mjs';
 
 function socialImages(image: Image | null | undefined, title: string) {
-  if (!image?.asset) return {};
   const width = 1200;
   const height = 630;
-  const url = urlFor(image).width(width).height(height).url();
+  const url = image?.asset
+    ? urlFor(image).width(width).height(height).format('png').url()
+    : `${siteUrl}/social.png`;
   return {
     openGraph: [{ url, width, height, alt: title }],
     twitter: [url],
@@ -39,7 +41,6 @@ export function siteMetadata(
     openGraph: {
       type: 'website',
       locale: 'en_US',
-      alternateLocale: 'id_ID',
       url: siteUrl,
       title,
       description,
@@ -98,7 +99,8 @@ export async function pageMetadata(
       url,
       title,
       description,
-      siteName: openGraph?.siteName,
+      siteName: openGraph?.siteName ?? siteHost,
+      locale: 'en_US',
       images: openGraph?.images ?? undefined,
     },
     twitter: {
@@ -122,7 +124,7 @@ export function staticPageMetadata(
   };
 }
 
-export function articleMetadata(post: Post): Metadata {
+export function articleMetadata(post: Post, siteName = siteHost): Metadata {
   const title = post.seoTitle || post.title;
   const description = post.seoDescription || post.excerpt;
   const url = articleUrl(post.slug);
@@ -133,6 +135,8 @@ export function articleMetadata(post: Post): Metadata {
     alternates: { canonical: url },
     openGraph: {
       type: 'article',
+      siteName,
+      locale: articleLanguage(post.slug) === 'id' ? 'id_ID' : 'en_US',
       url,
       publishedTime: post.publishedAt,
       modifiedTime: post._updatedAt,

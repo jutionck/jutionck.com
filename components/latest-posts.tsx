@@ -1,3 +1,4 @@
+import { articleLanguage } from '@/lib/article-language';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getLatestPosts } from '@/sanity/lib/content';
@@ -19,7 +20,7 @@ export default async function LatestPosts() {
         {posts.map(({ slug, title, publishedAt, readTime }) => (
           <li key={slug}>
             <Link href={`/blog/${slug}`}>
-              <strong>{title}</strong>
+              <strong lang={articleLanguage(slug)}>{title}</strong>
               <span>
                 {Number.isFinite(Date.parse(publishedAt)) && (
                   <time dateTime={publishedAt}>

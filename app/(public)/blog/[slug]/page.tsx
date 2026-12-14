@@ -1,5 +1,6 @@
 import { Geist_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
+import { articleLanguage } from '@/lib/article-language';
 import { articleUrl } from '@/lib/site.mjs';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -10,7 +11,7 @@ import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import 'highlight.js/styles/github-dark.css';
-import type { Metadata } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { articleMetadata } from '@/lib/metadata';
 import {
   getPost,
@@ -55,11 +56,10 @@ export function generateStaticParams() {
   return getPostSlugs();
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: { params: Promise<{ slug: string }> },
+  parent: ResolvingMetadata
+): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug);
 
@@ -67,7 +67,7 @@ export async function generateMetadata({
     notFound();
   }
 
-  return articleMetadata(post);
+  return articleMetadata(post, (await parent).openGraph?.siteName ?? undefined);
 }
 
 export default async function BlogPostPage({
@@ -105,7 +105,7 @@ export default async function BlogPostPage({
         <ArrowLeft size={17} />
         All articles
       </Link>
-      <article id='article-content'>
+      <article id='article-content' lang={articleLanguage(post.slug)}>
         <header className='article-intro'>
           <PostMeta post={post} />
           <h1>{post.title}</h1>

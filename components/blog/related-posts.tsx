@@ -1,3 +1,4 @@
+import { articleLanguage } from '@/lib/article-language';
 import Image from 'next/image';
 import Link from 'next/link';
 import { postImageUrl } from '@/sanity/lib/image';
@@ -19,7 +20,7 @@ export default function RelatedPosts({ posts }: { posts: PostSummary[] }) {
               alt=''
             />
           )}
-          <strong>{post.title}</strong>
+          <strong lang={articleLanguage(post.slug)}>{post.title}</strong>
           <small>{post.readTime}</small>
         </Link>
       ))}

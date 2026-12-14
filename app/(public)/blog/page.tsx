@@ -1,3 +1,5 @@
+import { articleLanguage } from '@/lib/article-language';
+import { redirect } from 'next/navigation';
 import type { ResolvingMetadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import Link from 'next/link';
@@ -61,14 +63,11 @@ export async function generateMetadata(
   const { activeCategory, activeSearch, requestedPage } = blogFilters(
     await props.searchParams
   );
-  // Paginated archives render the last available page for out-of-range URLs.
-  const page =
-    !activeSearch && requestedPage > 1
-      ? Math.min(
-          requestedPage,
-          pageCount((await getPosts(activeCategory, activeSearch)).length)
-        )
-      : 1;
+  const posts =
+    !activeSearch && (activeCategory || requestedPage > 1)
+      ? await getPosts(activeCategory, activeSearch)
+      : undefined;
+  const page = posts ? Math.min(requestedPage, pageCount(posts.length)) : 1;
   const title = activeCategory ? categoryLabel(activeCategory) : 'Writing';
   const path = buildBlogHref({
     category: activeCategory,
@@ -80,7 +79,7 @@ export async function generateMetadata(
     'Articles by Jution Candra Kirana on software engineering, web development, cloud infrastructure, and teaching.',
     parent
   );
-  return activeSearch
+  return activeSearch || posts?.length === 0
     ? { ...metadata, robots: { index: false, follow: true } }
     : metadata;
 }
@@ -95,6 +94,10 @@ export default async function BlogPage({ searchParams }: BlogProps) {
   ]);
 
   const totalPages = pageCount(posts.length);
+  // Archive depth can grow after publishing. Keep the redirect temporary.
+  if (!activeSearch && requestedPage > totalPages) {
+    redirect(buildBlogHref({ category: activeCategory, page: totalPages }));
+  }
   const currentPage = Math.min(requestedPage, totalPages);
   const paginatedPosts = posts.slice(
     (currentPage - 1) * POSTS_PER_PAGE,
@@ -166,10 +169,10 @@ export default async function BlogPage({ searchParams }: BlogProps) {
         <article key={post.slug} className='archive-row'>
           <div>
             <PostMeta post={post} category={categoryLabel(post.category)} />
-            <h2>
+            <h2 lang={articleLanguage(post.slug)}>
               <Link href={`/blog/${post.slug}`}>{post.title}</Link>
             </h2>
-            <p>{post.excerpt}</p>
+            <p lang={articleLanguage(post.slug)}>{post.excerpt}</p>
             <Tags tags={post.tags?.slice(0, 3)} />
           </div>
           {post.mainImage?.asset && (

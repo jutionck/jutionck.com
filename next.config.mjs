@@ -1,5 +1,11 @@
+import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots.js'
+
+// Extend Next's built-in preview bots without disabling streaming for browsers.
+const aiCrawlers = /OAI-SearchBot|ChatGPT-User|GPTBot|Claude-SearchBot|Claude-User|ClaudeBot|PerplexityBot|Perplexity-User/
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|${aiCrawlers.source}`, 'i'),
   async headers() {
     return [
       {

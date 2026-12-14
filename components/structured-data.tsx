@@ -1,14 +1,19 @@
+import { articleLanguage } from '@/lib/article-language';
 import type { Post, Profile } from '@/sanity/lib/types';
 import { urlFor } from '@/sanity/lib/image';
-import { articleUrl, siteUrl } from '@/lib/site.mjs';
-import { getProfile, getSkillNames } from '@/sanity/lib/content';
+import { articleUrl, siteHost, siteUrl } from '@/lib/site.mjs';
+import { getProfile, getSiteSettings, getSkillNames } from '@/sanity/lib/content';
 
 function serializeJsonLd(data: object) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
 export default async function StructuredData() {
-  const [profile, skills] = await Promise.all([getProfile(), getSkillNames()]);
+  const [profile, skills, settings] = await Promise.all([
+    getProfile(),
+    getSkillNames(),
+    getSiteSettings(),
+  ]);
 
   if (!profile) return null;
 
@@ -57,7 +62,8 @@ export default async function StructuredData() {
     '@type': 'WebSite',
     '@id': `${siteUrl}/#website`,
     url: siteUrl,
-    name: `${profile.fullName} - Portfolio`,
+    name: settings?.siteName || siteHost,
+    alternateName: profile.fullName,
     description: profile.description,
     author: {
       '@id': `${siteUrl}/#person`,
@@ -99,6 +105,7 @@ export function ArticleStructuredData({
     mainEntityOfPage: url,
     url,
     headline: post.title,
+    inLanguage: articleLanguage(post.slug),
     description: post.seoDescription || post.excerpt,
     datePublished: post.publishedAt,
     dateModified: post._updatedAt,

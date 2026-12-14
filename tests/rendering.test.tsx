@@ -25,6 +25,7 @@ test('minimal profile renders safe JSON-LD without optional details', async (t) 
   assert.equal(person.name, profile.fullName);
   assert.equal(person.url, 'https://jutionck.com');
   assert.equal(person.alumniOf, undefined);
+  assert.equal(website.name, 'jutionck.com');
   assert.equal(
     website.potentialAction.target,
     'https://jutionck.com/blog?q={search_term_string}'
@@ -130,7 +131,10 @@ test('metadata uses site defaults and article overrides without requiring an ima
   const fallback = articleMetadata(post);
   assert.equal(fallback.title, post.title);
   assert.equal(fallback.description, post.excerpt);
-  assert.equal(fallback.openGraph?.images, undefined);
+  assert.deepEqual(fallback.twitter?.images, ['https://jutionck.com/social.png']);
+  assert.deepEqual(fallback.openGraph?.images, [
+    { url: 'https://jutionck.com/social.png', width: 1200, height: 630, alt: post.title },
+  ]);
 
   const article = articleMetadata({
     ...post,
@@ -207,6 +211,7 @@ test('article structured data escapes CMS text and shares the canonical URL', as
   assert.equal(data.dateModified, post._updatedAt);
   assert.equal(data.mainEntityOfPage, 'https://jutionck.com/blog/example');
   assert.equal(data.image, undefined);
+  assert.equal(data.inLanguage, 'en');
 });
 
 test('archive canonical follows the displayed page and excludes search queries', async (t) => {
@@ -229,4 +234,81 @@ test('archive canonical follows the displayed page and excludes search queries',
   );
   assert.equal(search.alternates?.canonical, 'https://jutionck.com/blog');
   assert.deepEqual(search.robots, { index: false, follow: true });
+});
+
+test('Indonesian writing uses consistent language and PNG card metadata', async () => {
+  const { articleMetadata } = await import('../lib/metadata');
+  const { ArticleStructuredData } = await import('../components/structured-data');
+  const post = {
+    _id: 'id',
+    slug: 'mengapa-saya-mulai-serius-membangun-blog-pribadi',
+    title: 'Blog pribadi',
+    excerpt: 'Tulisan',
+    publishedAt: '2026-01-01',
+    body: 'Isi',
+    mainImage: {
+      _type: 'image',
+      asset: { _type: 'reference', _ref: 'image-abc123-1600x900-svg' },
+    },
+  };
+  const meta = articleMetadata(post);
+  assert.equal(meta.openGraph?.locale, 'id_ID');
+  assert.equal(meta.openGraph?.siteName, 'jutionck.com');
+  const preview = new URL(String(meta.twitter?.images));
+  assert.equal(preview.searchParams.get('fm'), 'png');
+  assert.equal(preview.searchParams.get('w'), '1200');
+  assert.equal(preview.searchParams.get('h'), '630');
+  assert.match(
+    renderToStaticMarkup(<ArticleStructuredData post={post} profile={null} />),
+    /"inLanguage":"id"/
+  );
+});
+
+test('empty categories stay usable while populated categories remain indexable', async (t) => {
+  const { client } = await import('../sanity/lib/client');
+  const { generateMetadata } = await import('../app/(public)/blog/page');
+  const posts: object[] = [];
+  t.mock.method(client, 'fetch', async () => posts);
+  const parent = Promise.resolve({}) as import('next').ResolvingMetadata;
+  const props = { searchParams: Promise.resolve({ category: 'backend' }) };
+  assert.deepEqual((await generateMetadata(props, parent)).robots, {
+    index: false,
+    follow: true,
+  });
+  posts.push({});
+  assert.equal((await generateMetadata(props, parent)).robots, undefined);
+});
+
+test('out-of-range archive redirects temporarily and keeps the category', async (t) => {
+  const { client } = await import('../sanity/lib/client');
+  const { default: Blog } = await import('../app/(public)/blog/page');
+  t.mock.method(client, 'fetch', async () => Array(7).fill({}));
+  await assert.rejects(
+    Blog({ searchParams: Promise.resolve({ category: 'backend', page: '99' }) }),
+    { digest: 'NEXT_REDIRECT;replace;/blog?category=backend&page=2;307;' }
+  );
+});
+
+test('search and AI crawlers receive head metadata without losing preview bots', async () => {
+  const { default: config } = await import('../next.config.mjs');
+  const { default: robots } = await import('../app/robots');
+  assert.deepEqual(robots().rules, [
+    {
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/api/', '/private/', '/studio'],
+    },
+  ]);
+  for (const agent of [
+    'ChatGPT-User',
+    'OAI-SearchBot',
+    'Claude-SearchBot',
+    'PerplexityBot',
+    'bingbot',
+    'Twitterbot',
+    'Slackbot',
+  ]) {
+    assert.ok(config.htmlLimitedBots?.test(agent), agent);
+  }
+  assert.equal(config.htmlLimitedBots?.test('Mozilla/5.0'), false);
 });
