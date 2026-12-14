@@ -29,10 +29,10 @@ A modern, responsive personal website and blog built with Next.js 16 and Tailwin
 
 ### Installation
 
-1. Replace `REPOSITORY_URL` with the clone URL from GitHub.
+1. Clone the repository.
 
    ```bash
-   git clone "REPOSITORY_URL" jutionck.com
+   git clone https://github.com/jutionck/jutionck.com.git
    cd jutionck.com
    ```
 
