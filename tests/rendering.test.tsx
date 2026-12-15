@@ -58,7 +58,13 @@ test('blog accepts repeated parameters and posts without tags or images', async 
     category: ['backend', 'frontend'],
     page: ['1', '2'],
   });
-  assert.ok(await Blog({ searchParams }));
+  await assert.rejects(Blog({ searchParams }), {
+    digest: 'NEXT_REDIRECT;replace;/blog?category=backend&q=Go;307;',
+  });
+  const archive = await Blog({
+    searchParams: Promise.resolve({ category: 'backend', q: 'Go' }),
+  });
+  assert.match(renderToStaticMarkup(archive), /href="\/blog\/example"/);
   const writing = renderToStaticMarkup(await LatestPosts());
   assert.match(writing, /href="\/blog\/example"/);
   assert.match(writing, /href="\/blog"/);
@@ -228,6 +234,16 @@ test('archive canonical follows the displayed page and excludes search queries',
     'https://jutionck.com/blog?category=backend&page=2'
   );
   assert.match(String(meta.title), /Backend.*Page 2/);
+  assert.deepEqual(meta.robots, { index: false, follow: true });
+  for (const page of ['1', '2']) {
+    const archive = await generateMetadata(
+      { searchParams: Promise.resolve({ page, utm_source: 'newsletter' }) },
+      parent
+    );
+    assert.equal(archive.robots, undefined);
+    assert.equal(archive.alternates?.canonical,
+      'https://jutionck.com/blog' + (page === '2' ? '?page=2' : ''));
+  }
   const search = await generateMetadata(
     { searchParams: Promise.resolve({ q: 'Go', page: '2' }) },
     parent
@@ -264,7 +280,7 @@ test('Indonesian writing uses consistent language and PNG card metadata', async 
   );
 });
 
-test('empty categories stay usable while populated categories remain indexable', async (t) => {
+test('empty and populated categories both use noindex and follow', async (t) => {
   const { client } = await import('../sanity/lib/client');
   const { generateMetadata } = await import('../app/(public)/blog/page');
   const posts: object[] = [];
@@ -276,7 +292,33 @@ test('empty categories stay usable while populated categories remain indexable',
     follow: true,
   });
   posts.push({});
-  assert.equal((await generateMetadata(props, parent)).robots, undefined);
+  const meta = await generateMetadata(props, parent);
+  assert.deepEqual(meta.robots, { index: false, follow: true });
+  assert.equal(meta.alternates?.canonical, 'https://jutionck.com/blog?category=backend');
+});
+
+test('archive normalizes duplicate URLs and preserves tracking on redirects', async (t) => {
+  const { client } = await import('../sanity/lib/client');
+  const { default: Blog } = await import('../app/(public)/blog/page');
+  t.mock.method(client, 'fetch', async () => Array(7).fill({}));
+  const cases: [Record<string, string | string[]>, string][] = [
+    [{ page: '1' }, '/blog'],
+    [{ page: '0', category: 'invalid', q: ' ' }, '/blog'],
+    [{ page: '02' }, '/blog?page=2'],
+    [{ page: '2foo' }, '/blog?page=2'],
+    [{ page: ['1', '2'], utm_source: 'a & b' }, '/blog?utm_source=a+%26+b'],
+    [{ category: 'backend', page: '99', tag: ['a', 'b'] },
+      '/blog?category=backend&page=2&tag=a&tag=b'],
+    [{ category: 'backend', q: ' Go & APIs ', page: '01' },
+      '/blog?category=backend&q=Go+%26+APIs'],
+  ];
+  for (const [params, target] of cases) {
+    await assert.rejects(Blog({ searchParams: Promise.resolve(params) }), {
+      digest: `NEXT_REDIRECT;replace;${target};307;`,
+    });
+    const normalized = Object.fromEntries(new URL(target, 'https://jutionck.com').searchParams);
+    await Blog({ searchParams: Promise.resolve(normalized) });
+  }
 });
 
 test('out-of-range archive redirects temporarily and keeps the category', async (t) => {

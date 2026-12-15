@@ -96,7 +96,7 @@ The [webhook handler](app/api/revalidate/route.ts) verifies the signature before
 
 ## SEO and generative engine optimization (GEO)
 
-Each public page has a canonical URL and social metadata. Article cards use PNG previews from Sanity. Pages without a configured image can use the [default social card](https://jutionck.com/social.png). Search results and empty category archives use `noindex`. Populated archives retain their own canonical URLs.
+Each public page has a canonical URL and social metadata. Article cards use PNG previews from Sanity. Pages without a configured image can use the [default social card](https://jutionck.com/social.png). Search results and category filters use `noindex, follow`. Each unfiltered blog page remains indexable with its own canonical URL. Redirects preserve tracking parameters, which stay out of canonical URLs.
 
 The [JSON-LD components](components/structured-data.tsx) connect the author, website, projects, and articles through stable identifiers. The About page identifies the author with `ProfilePage`. Article pages use `BlogPosting` and `BreadcrumbList`. Blog archives describe the posts visible on each page with `CollectionPage` and `ItemList`.
 

@@ -17,15 +17,26 @@ function buildBlogHref({
   category,
   page,
   query,
+  extras,
 }: {
   category?: string;
   page?: number;
   query?: string;
+  extras?: Record<string, QueryValue>;
 }) {
   const search = new URLSearchParams();
   if (category) search.set('category', category);
   if (query) search.set('q', query);
   if (page && page > 1) search.set('page', String(page));
+  // Only redirects pass extras. Canonicals and navigation stay clean.
+  if (extras) {
+    for (const [key, value] of Object.entries(extras)) {
+      if (['category', 'q', 'page'].includes(key) || value === undefined) continue;
+      for (const item of Array.isArray(value) ? value : [value]) {
+        search.append(key, item);
+      }
+    }
+  }
   const qs = search.toString();
   return qs ? `/blog?${qs}` : '/blog';
 }
@@ -45,10 +56,10 @@ function blogFilters(params: Record<string, QueryValue>) {
       ? category
       : undefined;
   const activeSearch = firstValue(params.q)?.trim() || undefined;
-  const requestedPage = Math.max(
-    1,
-    Number.parseInt(firstValue(params.page) ?? '1', 10) || 1
-  );
+  const parsedPage = Number.parseInt(firstValue(params.page) ?? '1', 10);
+  const requestedPage = Number.isSafeInteger(parsedPage) && parsedPage > 1
+    ? parsedPage
+    : 1;
 
   return { activeCategory, activeSearch, requestedPage };
 }
@@ -65,7 +76,7 @@ export async function generateMetadata(
     await props.searchParams
   );
   const posts =
-    !activeSearch && (activeCategory || requestedPage > 1)
+    !activeSearch && requestedPage > 1
       ? await getPosts(activeCategory, activeSearch)
       : undefined;
   const page = posts ? Math.min(requestedPage, pageCount(posts.length)) : 1;
@@ -80,26 +91,37 @@ export async function generateMetadata(
     'Articles by Jution Candra Kirana on software engineering, web development, cloud infrastructure, and teaching.',
     parent
   );
-  return activeSearch || posts?.length === 0
+  return activeSearch || activeCategory
     ? { ...metadata, robots: { index: false, follow: true } }
     : metadata;
 }
 
 export default async function BlogPage({ searchParams }: BlogProps) {
-  const { activeCategory, activeSearch, requestedPage } = blogFilters(
-    await searchParams
-  );
+  const params = await searchParams;
+  const { activeCategory, activeSearch, requestedPage } = blogFilters(params);
   const [posts, homepage] = await Promise.all([
     getPosts(activeCategory, activeSearch),
     getHomepage(),
   ]);
 
   const totalPages = pageCount(posts.length);
-  // Archive depth can grow after publishing. Keep the redirect temporary.
-  if (!activeSearch && requestedPage > totalPages) {
-    redirect(buildBlogHref({ category: activeCategory, page: totalPages }));
-  }
   const currentPage = Math.min(requestedPage, totalPages);
+  // Search results can change. Keep valid search page numbers in the URL.
+  const page = activeSearch ? requestedPage : currentPage;
+  if (
+    params.category !== activeCategory ||
+    params.q !== activeSearch ||
+    params.page !== (page > 1 ? String(page) : undefined)
+  ) {
+    redirect(
+      buildBlogHref({
+        category: activeCategory,
+        query: activeSearch,
+        page,
+        extras: params,
+      })
+    );
+  }
   const paginatedPosts = posts.slice(
     (currentPage - 1) * POSTS_PER_PAGE,
     currentPage * POSTS_PER_PAGE
