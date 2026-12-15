@@ -1,5 +1,6 @@
 import { Geist_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
+import { contextualLinks } from '@/lib/contextual-links';
 import { articleLanguage } from '@/lib/article-language';
 import { articleUrl } from '@/lib/site.mjs';
 import Image from 'next/image';
@@ -16,6 +17,7 @@ import { articleMetadata } from '@/lib/metadata';
 import {
   getPost,
   getPostSlugs,
+  getPosts,
   getProfile,
   getRelatedPosts,
 } from '@/sanity/lib/content';
@@ -94,9 +96,10 @@ export default async function BlogPostPage({
   const headingIdSeen = new Map<string, number>();
   const postUrl = articleUrl(post.slug);
 
-  const [profile, relatedPosts] = await Promise.all([
+  const [profile, relatedPosts, archive] = await Promise.all([
     getProfile(),
     getRelatedPosts(post),
+    getPosts(),
   ]);
 
   return (
@@ -153,7 +156,12 @@ export default async function BlogPostPage({
           <div className={`article-body ${mono.variable}`}>
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw, rehypeSanitize, rehypeHighlight]}
+              rehypePlugins={[
+                rehypeRaw,
+                rehypeSanitize,
+                contextualLinks(slug, archive),
+                rehypeHighlight,
+              ]}
               components={{
                 h1: ({ children }) => <h2>{children}</h2>,
                 h2: ({ children }) => (
