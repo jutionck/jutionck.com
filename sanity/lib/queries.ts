@@ -40,6 +40,7 @@ export const postBySlugQuery = groq`
   *[_type == "post" && defined(slug.current) && slug.current != "" && slug.current == $slug][0] {
     _id,
     _updatedAt,
+    category,
     title,
     "slug": slug.current,
     excerpt,
@@ -59,18 +60,6 @@ export const allPostSlugsQuery = groq`
 
 export const sitemapPostsQuery = groq`
   *[_type == "post" && defined(slug.current) && slug.current != ""]{ _updatedAt, "slug": slug.current }
-`;
-
-export const relatedPostsQuery = groq`
-  *[_type == "post" && defined(slug.current) && slug.current != "" && slug.current != $slug] | order(publishedAt desc)[0...3] {
-    _id,
-    title,
-    "slug": slug.current,
-    excerpt,
-    publishedAt,
-    mainImage,
-    readTime
-  }
 `;
 
 export const homepageQuery = groq`

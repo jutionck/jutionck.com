@@ -93,13 +93,18 @@ test('shared reads preserve webhook tags, slug parameters and the one-hour cache
   const { getHomepage, getProfile, getSiteSettings, getPost, getRelatedPosts } =
     await import('../sanity/lib/content');
   const queries = await import('../sanity/lib/queries');
-  const fetch = t.mock.method(client, 'fetch', async () => null);
+  const fetch = t.mock.method(client, 'fetch', async (query: string) =>
+    query === queries.allPostsQuery ? [] : null
+  );
 
   await getProfile();
   await getSiteSettings();
   await getHomepage();
   await getPost('example');
-  await getRelatedPosts('example');
+  await getRelatedPosts({
+    _id: 'example', slug: 'example', title: 'Example', excerpt: '',
+    publishedAt: '2026-01-01', mainImage: null, body: '',
+  });
 
   const options = (...tags: string[]) => ({ next: { tags, revalidate: 3600 } });
   assert.deepEqual(
@@ -113,7 +118,7 @@ test('shared reads preserve webhook tags, slug parameters and the one-hour cache
         { slug: 'example' },
         options('post', 'post:example'),
       ],
-      [queries.relatedPostsQuery, { slug: 'example' }, options('post')],
+      [queries.allPostsQuery, { category: '', search: '' }, options('post')],
     ]
   );
 });

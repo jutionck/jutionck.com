@@ -51,6 +51,7 @@ export type PostSummary = {
 
 export type Post = PostSummary & {
   _updatedAt?: string;
+  category?: string | null;
   body: string;
   seoTitle?: string | null;
   seoDescription?: string | null;

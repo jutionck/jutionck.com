@@ -96,7 +96,7 @@ export default async function BlogPostPage({
 
   const [profile, relatedPosts] = await Promise.all([
     getProfile(),
-    getRelatedPosts(slug),
+    getRelatedPosts(post),
   ]);
 
   return (

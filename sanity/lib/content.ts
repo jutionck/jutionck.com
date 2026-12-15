@@ -1,3 +1,4 @@
+import { selectRelatedPosts } from '@/lib/related-posts';
 import { cache } from 'react';
 import { client } from './client';
 import * as queries from './queries';
@@ -51,8 +52,8 @@ export function getLatestPosts() {
   return read<PostSummary[]>(queries.latestPostsQuery, ['post']);
 }
 
-export function getRelatedPosts(slug: string) {
-  return read<PostSummary[]>(queries.relatedPostsQuery, ['post'], { slug });
+export async function getRelatedPosts(post: Post) {
+  return selectRelatedPosts(post, await getPosts());
 }
 
 export function getPostSlugs() {
