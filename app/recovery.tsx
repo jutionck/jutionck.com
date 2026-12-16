@@ -15,6 +15,8 @@ const messages: Record<number, [string, string]> = {
   504: ['That took too long.', 'A service took too long to respond. Please try again in a moment.'],
 };
 
+const flightPath = 'M43 173C97 210 203 214 228 180C245 149 195 159 216 188C256 228 395 176 437 87';
+
 type RecoveryProps = { status: number; article?: boolean; retry?: () => void };
 
 export default function Recovery({ status, article, retry }: RecoveryProps) {
@@ -22,6 +24,12 @@ export default function Recovery({ status, article, retry }: RecoveryProps) {
   const [title, detail] = article
     ? ['This article flew off course.', 'It may have moved. You can still find all my published articles in Writing.']
     : messages[status] ?? ['Something went wrong.', 'Please check the address or return to the homepage.'];
+
+  const secondary = article
+    ? { href: '/', label: 'Back home' }
+    : status === 404
+      ? { href: '/#work', label: 'View projects' }
+      : { href: '/contact', label: 'Contact me' };
 
   return (
     <Container className={styles.recovery} aria-labelledby='recovery-title'>
@@ -31,8 +39,13 @@ export default function Recovery({ status, article, retry }: RecoveryProps) {
           <span>{status}</span>
           <svg viewBox='0 0 520 220' aria-hidden='true' fill='none' stroke='currentColor' strokeWidth='2.4' strokeLinecap='round' strokeLinejoin='round'>
             <path d='M17 166q11-3 17 6m-17 1 14-13' />
-            <path className={styles.trail} strokeDasharray='5 9' d='M43 173C97 210 203 214 228 180C245 149 195 159 216 188C256 228 395 176 437 87' />
-            <g className={styles.plane}>
+            <defs>
+              <mask id='flight-trail'>
+                <path className={styles.trail} d={flightPath} pathLength='1' stroke='white' strokeWidth='6' />
+              </mask>
+            </defs>
+            <path mask='url(#flight-trail)' strokeDasharray='5 9' d={flightPath} />
+            <g className={styles.plane} style={{ offsetPath: `path("${flightPath}")` }}>
               <path fill='var(--paper,#faf9f5)' d='M392 53 496 14 458 96 440 72 419 83 420 61Z' />
               <path fill='currentColor' d='M420 61 496 14 433 66 419 83Z' />
               <path d='M433 66 458 96M440 72 433 66' />
@@ -54,7 +67,7 @@ export default function Recovery({ status, article, retry }: RecoveryProps) {
             // eslint-disable-next-line @next/next/no-html-link-for-pages
             <a href='/'>Back home<ArrowUpRight size={17} aria-hidden /></a>
           ) : (
-            <Link href={article ? '/' : '/blog'}>{article ? 'Back home' : 'Browse articles'}<ArrowUpRight size={17} aria-hidden /></Link>
+            <Link href={secondary.href}>{secondary.label}<ArrowUpRight size={17} aria-hidden /></Link>
           )}
         </div>
       </div>

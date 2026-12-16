@@ -12,7 +12,10 @@ function HttpError({ statusCode }: { statusCode: number }) {
         <style>{'body { margin: 0; }'}</style>
       </Head>
       <div className={recoveryFonts}>
-        <Recovery status={statusCode} />
+        <Recovery
+          status={statusCode}
+          retry={statusCode >= 500 ? () => window.location.reload() : undefined}
+        />
       </div>
     </>
   );
