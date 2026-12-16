@@ -1,8 +1,15 @@
 .frame {
   min-height: 100vh;
-  background: var(--paper);
+  background-color: var(--paper);
   color: var(--ink);
   font-size: 17px;
+}
+
+@media screen and (forced-colors: none) {
+  .frame {
+    /* A small repeating tile keeps the grain behind the content. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.03' filter='url(%23grain)'/%3E%3C/svg%3E");
+  }
 }
 
 .column {
@@ -161,4 +168,10 @@
   background: var(--paper);
   border: 1px solid var(--rule);
   box-shadow: 0 3px 12px #0001;
+}
+
+.wide {
+  isolation: isolate;
+  width: min(90%, 920px);
+  margin: auto;
 }

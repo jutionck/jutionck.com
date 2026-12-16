@@ -8,7 +8,11 @@ import styles from './editorial.module.css';
 
 const body = DM_Sans({ subsets: ['latin'] });
 const serif = Lora({ subsets: ['latin'], variable: '--editorial-serif' });
-const signature = Caveat({ subsets: ['latin'], weight: '700' });
+const signature = Caveat({
+  subsets: ['latin'],
+  weight: '700',
+  variable: '--editorial-hand',
+});
 
 export default async function Editorial({
   children,
@@ -21,7 +25,13 @@ export default async function Editorial({
   const email = profile?.email;
   return (
     <div className={`${styles.frame} ${body.className} ${serif.variable}`}>
-      <div className={styles.column}>
+      <div
+        className={
+          area === 'home'
+            ? `${styles.wide} ${signature.variable}`
+            : styles.column
+        }
+      >
         <header className={styles.masthead}>
           <Link
             href='/'

@@ -15,7 +15,7 @@ export default async function LatestPosts() {
 
   return (
     <section id='writing'>
-      <h2>Writing</h2>
+      <h2>Latest writing</h2>
       <ul>
         {posts.map(({ slug, title, publishedAt, readTime }) => (
           <li key={slug}>
