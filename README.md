@@ -59,6 +59,85 @@ Open [localhost:3001](http://localhost:3001) for the site or [localhost:3001/stu
 
 The build needs network access to Sanity and Google Fonts. The connected Vercel project deploys pushes to `main`. For a separate deployment, configure the environment variables in Vercel and update the public origin in [lib/site.mjs](lib/site.mjs).
 
+## Local editorial planning
+
+Run from the repository root using the public Sanity settings above or exported environment variables.
+The three commands below query published posts anonymously and print Markdown to stdout.
+They never write to Sanity, call an AI provider, or run during builds. No API keys are needed.
+
+```sh
+pnpm content:audit          # Inventory, tags, excerpts and Markdown headings
+pnpm content:topics         # Ranked ideas and possible overlap
+pnpm content:brief          # First idea without a likely duplicate
+pnpm content:brief probes   # Specific topic ID from the backlog
+mkdir -p .content-reports
+pnpm --silent content:brief probes > .content-reports/probes.md
+```
+
+The editable backlog in `scripts/content/topics.ts` reflects the December 2026 audit.
+Keywords and priorities are editorial estimates. There is no live Search Console feed.
+A title or slug covering at least 80% of the keyword tokens triggers **REVIEW EXISTING**
+and suppresses the outline. Partial title matches, headings and literal topic signals flag
+**CHECK SCOPE** for manual review. **CANDIDATE** means no heuristic match.
+Check synonyms, drafts, sources and evidence before writing. The CLI cannot verify these.
+For a local dependency store mismatch, run `node --import tsx scripts/content/cli.ts brief probes`
+with dependencies already installed.
+
+### Optional Claude semantic review
+
+Disabled by default. Only `content:semantic` can send a request. Set `JUTIONCK_ANTHROPIC_API_KEY`
+in the ignored `.env.local` file. This value takes precedence over the same variable in the shell.
+The CLI ignores the general `ANTHROPIC_API_KEY` even when the project key is missing. Never use a public prefix or commit a key.
+Use a one-command opt-in after checking your credit expiry and billing settings.
+
+```sh
+CONTENT_CLAUDE_ENABLED=true pnpm content:semantic probes
+```
+
+One topic per invocation. Claude Haiku 4.5 receives the proposed keyword, question,
+evidence requirements, language and indexed excerpts, titles and headings of public posts.
+The script maps indexes back to slugs locally. Review the JSON verdict (NEW, REFINE or UPDATE),
+reason, coverage gap and proposed angle manually. It does not override local duplicate checks,
+generate an article or publish anything. Use `pnpm content:brief probes` for the local workflow without Claude.
+
+- Up to 3 attempts per Jakarta day and 50 US cents reserved per calendar month.
+  Lower these via `CONTENT_CLAUDE_DAILY` and `CONTENT_CLAUDE_MONTHLY_CENTS` (whole numbers, zero blocks calls).
+- Each attempt reserves 2 cents before sending, including errors. No retries. Timeout 30 seconds.
+  The request is capped at 12,000 UTF-8 bytes and output at 800 tokens. Oversized archives are rejected.
+- Estimates assume [standard prices](https://platform.claude.com/docs/en/about-claude/pricing)
+  of $1 per million input tokens and $5 per million output tokens, with a 16,000 input token allowance.
+  Local reservations are not a billing guarantee. Other machines and API clients have separate usage.
+- Keep the reservation files under `~/.jutionck-content/claude/YYYY-MM` intact. A lock blocks concurrent
+  reservations. If interrupted, check no process is active before removing a stale empty lock directory.
+- Calls stop on 1 April 2027 at midnight Jakarta time. Review the model, pricing and credit validity before extending.
+
+#### Structured analysis
+
+The semantic command requests [structured JSON](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+and validates the five required fields locally. It accepts plain JSON or one complete Markdown
+code block with a JSON label or no label. Extra prose, unknown fields, duplicate or invalid
+article indexes and updates without a matching article fail validation. There is no repair call
+or automatic retry. A successful HTTP status alone does not mean the analysis was accepted.
+
+#### Claude diagnostics
+
+Each reserved attempt writes a local JSON summary beside its reservation file.
+Inspect the latest entry in `~/.jutionck-content/claude/YYYY-MM/` before deciding whether to run again.
+The summary records the topic ID, model, timestamp, outcome, reservation and, when available,
+HTTP status, validated request ID, token counts and estimated cost. Missing usage means unknown cost.
+It excludes prompts, generated text, keys and raw provider errors. A missing summary does not release a reservation.
+
+| Diagnostic | What to check |
+|---|---|
+| AUTHENTICATION / PERMISSION | Credential and workspace access |
+| BILLING / SPEND_LIMIT / RATE_LIMIT | Credits, organization budget or usage limits |
+| INVALID_REQUEST / NOT_FOUND | Model availability, endpoint and parameters |
+| NETWORK / TIMEOUT / OVERLOADED | Connectivity and provider status before any manual retry |
+| OUTPUT_TRUNCATED / MODEL_REFUSAL | Output limit or model stop reason |
+| INVALID_RESPONSE_JSON / INVALID_MODEL_JSON / INVALID_SCHEMA | HTTP response format, generated JSON or editorial fields respectively |
+
+See [Anthropic API errors](https://platform.claude.com/docs/en/api/errors) for provider status codes.
+
 ## Content and Sanity
 
 | Content | Source of truth |

@@ -6,6 +6,10 @@
     "build": "next build",
     "dev": "next dev -p 3001",
     "lint": "eslint .",
+    "content:audit": "tsx scripts/content/cli.ts audit",
+    "content:topics": "tsx scripts/content/cli.ts topics",
+    "content:semantic": "tsx scripts/content/cli.ts semantic",
+    "content:brief": "tsx scripts/content/cli.ts brief",
     "test": "node --import tsx --test tests/*.test.tsx",
     "start": "next start"
   },
