@@ -1,0 +1,100 @@
+name: Generate Content Brief
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Editorial topic
+        type: choice
+        required: true
+        default: probes
+        options:
+          - probes
+          - scale-zero
+          - debug
+          - deployment-config
+          - tracing
+          - env
+          - monitoring
+          - integration
+          - outbox
+          - latency
+          - mock
+          - profiler
+          - rag
+          - tables
+          - renders
+          - teaching
+          - lms
+          - solo
+      claude:
+        description: Include Claude analysis (reserves USD 0.02, public output)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: content-brief-budget
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    if: github.repository == 'jutionck/jutionck.com' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: content-brief
+      deployment: false
+    env:
+      NEXT_PUBLIC_SANITY_PROJECT_ID: c38z40qe
+      NEXT_PUBLIC_SANITY_DATASET: production
+      TOPIC: ${{ inputs.topic }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: |
+          npm install -g pnpm@11.13.1 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check usage
+        if: inputs.claude
+        id: quota
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --import tsx scripts/content/reserve.ts
+      - name: Reserve budget before calling Claude
+        if: inputs.claude
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.quota.outputs.slot }}
+          path: reservation.txt
+          retention-days: 45
+          if-no-files-found: error
+      - name: Generate local brief
+        if: "!inputs.claude"
+        env:
+          CONTENT_CLAUDE_ENABLED: 'false'
+        run: node --import tsx scripts/content/cli.ts bundle "$TOPIC"
+      - name: Generate brief with Claude
+        if: inputs.claude
+        env:
+          RESERVED_DAY: ${{ steps.quota.outputs.day }}
+          CONTENT_CLAUDE_ENABLED: 'true'
+          JUTIONCK_ANTHROPIC_API_KEY: ${{ secrets.JUTIONCK_ANTHROPIC_API_KEY }}
+        run: node --import tsx scripts/content/cli.ts bundle "$TOPIC"
+      - name: Upload editorial files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: content-brief-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .content-reports/brief.md
+            .content-reports/brief.json
+          retention-days: 7
+          if-no-files-found: error

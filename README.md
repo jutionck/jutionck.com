@@ -138,6 +138,23 @@ It excludes prompts, generated text, keys and raw provider errors. A missing sum
 
 See [Anthropic API errors](https://platform.claude.com/docs/en/api/errors) for provider status codes.
 
+## Manual editorial workflow
+
+Open [Generate Content Brief](https://github.com/jutionck/jutionck.com/actions/workflows/content-brief.yml),
+select **Run workflow** on `main`, choose a topic and leave Claude unchecked for a free local analysis.
+Only the repository owner can run the job. Download the `content-brief-…` artifact within seven days.
+It contains `brief.md` and `brief.json`. The JSON includes the editorial seed and optional semantic
+analysis (`null` when disabled). Treat both files as public. Review the verdict before drafting.
+The workflow reads published Sanity data anonymously and cannot publish content.
+
+For paid analysis, enable the Claude checkbox. The `content-brief` environment restricts the
+project key to main. Jobs run serially. Each paid attempt first uploads a `claude-slot-…` marker
+retained for 45 days. Keep these artifacts and runs intact for the entire month. Deleting them
+can reset usage counts. Limits are three attempts per Jakarta day and 25 per month ($0.50 reserved).
+The December 2026 opening balance includes the three local attempts from December 16.
+Further local CLI runs use a separate budget. The same April 1, 2027 cutoff applies.
+No scheduled trigger, Claude retry or website deployment is part of the workflow.
+
 ## Content and Sanity
 
 | Content | Source of truth |
